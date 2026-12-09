@@ -79,6 +79,20 @@ void SingleLed::TurnOff() {
     led_strip_clear(led_strip_);
 }
 
+void SingleLed::ShowLevel(uint8_t r, uint8_t g, uint8_t b, uint8_t level) {
+    if (led_strip_ == nullptr) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    esp_timer_stop(blink_timer_);
+    uint8_t rr = (uint8_t)((uint16_t)r * level / 255);
+    uint8_t gg = (uint8_t)((uint16_t)g * level / 255);
+    uint8_t bb = (uint8_t)((uint16_t)b * level / 255);
+    r_ = rr; g_ = gg; b_ = bb;
+    led_strip_set_pixel(led_strip_, 0, rr, gg, bb);
+    led_strip_refresh(led_strip_);
+}
+
 void SingleLed::BlinkOnce() {
     Blink(1, 100);
 }

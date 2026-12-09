@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <esp_log.h>
+#include <esp_timer.h>
 #include <driver/i2c_master.h>
 #include <esp_lcd_panel_vendor.h>
 #include <esp_lcd_panel_io.h>
@@ -30,6 +31,7 @@ private:
     Button boot_button_;
     LcdDisplay* display_;
     esp_lcd_panel_handle_t panel_handle_ = nullptr;
+    esp_timer_handle_t level_timer_ = nullptr;
 
     enum KnobMode { KNOB_IDLE, KNOB_ADJUST_VOLUME, KNOB_ADJUST_BRIGHTNESS, KNOB_SETTINGS };
     enum SettingItem { SETTING_ORIENTATION, SETTING_THEME, SETTING_COUNT };
@@ -295,6 +297,20 @@ private:
         }
     }
 
+    // 诊断用：聆听/自测状态下，板载 LED 红色亮度随麦克风录音电平变化
+    void OnLevelTimer() {
+        auto& app = Application::GetInstance();
+        auto state = app.GetDeviceState();
+        if (state != kDeviceStateListening && state != kDeviceStateAudioTesting) {
+            return;
+        }
+        uint32_t peak = app.GetAudioService().GetInputPeak();
+        uint32_t level = peak * 255 / 32768;
+        if (level > 255) level = 255;
+        auto led = static_cast<SingleLed*>(GetLed());
+        led->ShowLevel(255, 0, 0, (uint8_t)level);
+    }
+
 public:
     Es8311LcdS3Board() : boot_button_(BOOT_BUTTON_GPIO) {
         InitializeI2c();
@@ -309,6 +325,20 @@ public:
             GetBacklight()->RestoreBrightness();
         }
         RestoreVolume();
+
+        // 启动即显示固件版本，便于确认刷机是否成功
+        if (GetDisplay() != nullptr) {
+            GetDisplay()->ShowNotification("v2.3.9 诊断版", 2500);
+        }
+
+        // 诊断电平定时器：100ms 刷新一次麦电平指示
+        esp_timer_create_args_t level_timer_args = {};
+        level_timer_args.callback = [](void* arg) { static_cast<Es8311LcdS3Board*>(arg)->OnLevelTimer(); };
+        level_timer_args.arg = this;
+        level_timer_args.name = "level_timer";
+        esp_timer_create(&level_timer_args, &level_timer_);
+        esp_timer_start_periodic(level_timer_, 100 * 1000);
+
         // 常驻天气任务会导致启动循环重启；天气改为按需查询（问到才联网），主页顶栏不显示天气
         // WeatherClient::Instance().Start();
     }
@@ -344,4 +374,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.3.5 2026-12-09
+// es8311-lcd-s3.cc v2.3.9 2026-12-10

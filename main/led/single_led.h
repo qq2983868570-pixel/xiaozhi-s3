@@ -17,6 +17,9 @@ public:
 
     void OnStateChanged() override;
 
+    // 诊断用：按电平(0~255)直接显示指定颜色亮度
+    void ShowLevel(uint8_t r, uint8_t g, uint8_t b, uint8_t level);
+
 private:
     std::mutex mutex_;
     TaskHandle_t blink_task_ = nullptr;

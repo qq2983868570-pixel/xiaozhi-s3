@@ -228,6 +228,14 @@ bool AudioService::ReadAudioData(std::vector<int16_t>& data, int sample_rate, in
     last_input_time_ = std::chrono::steady_clock::now();
     debug_statistics_.input_count++;
 
+    /* 录音峰值电平（诊断用）：取本帧 int16 绝对值最大样本 */
+    uint32_t frame_peak = 0;
+    for (auto v : data) {
+        uint32_t a = (uint32_t)(v < 0 ? -v : v);
+        if (a > frame_peak) frame_peak = a;
+    }
+    debug_statistics_.peak_input = frame_peak;
+
 #if CONFIG_USE_AUDIO_DEBUGGER
     // 音频调试：发送原始音频数据
     if (audio_debugger_ == nullptr) {

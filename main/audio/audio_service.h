@@ -109,6 +109,7 @@ struct DebugStatistics {
     uint32_t encode_count = 0;
     uint32_t playback_count = 0;
     uint32_t encode_drop_count = 0;
+    uint32_t peak_input = 0;
 };
 
 class AudioService {
@@ -124,6 +125,7 @@ public:
     const std::string& GetLastWakeWord() const;
     std::vector<std::string> GetWakeWords() const;
     bool IsVoiceDetected() const { return voice_detected_; }
+    uint32_t GetInputPeak() const { return debug_statistics_.peak_input; }
     bool IsIdle();
     bool IsPlaybackIdle();
     bool IsWakeWordRunning() const {
