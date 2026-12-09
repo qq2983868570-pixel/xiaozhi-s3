@@ -95,6 +95,11 @@
       "build_options": {
         "network_type": "ethernet"
       }
+    },
+    {
+      "board": "es8311-lcd-s3",
+      "name": "es8311-lcd-s3",
+      "reason": "Custom S3 board: ES8311 codec, ST7789 LCD, WeChat bubbles, knob, dual Wi-Fi"
     }
   ]
 }
