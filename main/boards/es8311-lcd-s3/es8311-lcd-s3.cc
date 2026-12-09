@@ -305,7 +305,8 @@ public:
             GetBacklight()->RestoreBrightness();
         }
         RestoreVolume();
-        WeatherClient::Instance().Start();
+        // 常驻天气任务会导致启动循环重启；天气改为按需查询（问到才联网），主页顶栏不显示天气
+        // WeatherClient::Instance().Start();
     }
 
     virtual Led* GetLed() override {
@@ -339,4 +340,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.3.2 2026-12-09
+// es8311-lcd-s3.cc v2.3.3 2026-12-09
