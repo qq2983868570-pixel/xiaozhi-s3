@@ -13,6 +13,7 @@
 #include <noto_emoji.h>
 #include <src/misc/cache/lv_cache.h>
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -645,6 +646,29 @@ void LcdDisplay::SetChatMessage(const char* role, const char* content) {
         cleaned = folded;
     }
 
+    // 过滤：纯标点/符号、内部工具调用名不上屏，避免气泡出现孤立逗号、get_weather 这类日志
+    auto has_valid_char = [](const std::string& s) {
+        for (unsigned char c : s) {
+            if (std::isalnum(c)) return true;
+            if (c >= 0xE4 && c <= 0xE9) return true;  // 常见汉字 UTF-8 首字节
+        }
+        return false;
+    };
+    auto is_tool_call = [](const std::string& s) {
+        std::string t;
+        for (char c : s) t.push_back((char)std::tolower((unsigned char)c));
+        if (t.find("self.") != std::string::npos) return true;
+        const char* prefixes[] = {"get_", "query_", "search_", "fetch_", "lookup_",
+                                  "create_", "update_", "send_", "play_", "stop_", "start_", "set_"};
+        for (const char* p : prefixes) {
+            if (t.find(p) != std::string::npos) return true;
+        }
+        return false;
+    };
+    if (cleaned.empty() || !has_valid_char(cleaned) || is_tool_call(cleaned)) {
+        return;
+    }
+
     // Check if message count exceeds limit
     uint32_t child_count = lv_obj_get_child_cnt(content_);
     if (child_count >= MAX_MESSAGES) {
@@ -690,11 +714,6 @@ void LcdDisplay::SetChatMessage(const char* role, const char* content) {
     } else {
         // Hide the centered AI logo
         lv_obj_add_flag(emoji_label_, LV_OBJ_FLAG_HIDDEN);
-    }
-
-    // Avoid empty message boxes
-    if (cleaned.empty()) {
-        return;
     }
 
     auto lvgl_theme = static_cast<LvglTheme*>(current_theme_);
