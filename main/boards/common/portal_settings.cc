@@ -569,87 +569,98 @@ SaveResult SaveSleep(const Values& submitted) {
 
 std::vector<wifi_config::Group> MakeXiaozhiPortalSettings() {
     using namespace wifi_config;
-    return {
-        {.id = "ota",
-         .title = "OTA",
-         .fields = {{.id = "ota_url", .label = "Custom OTA URL",
-                     .help = "Leave blank to use the default OTA server.",
-                     .max_length = Ota::kMaxUrlLength}},
-         .translations = kOtaTranslations,
-         .load = [] {
-             Settings settings("wifi", false);
-             auto url = settings.GetString("ota_url");
-             if (!Ota::IsValidUrl(url)) {
-                 url.clear();
-             }
-             return Values{{"ota_url", std::move(url)}};
-         },
-         .save = SaveOta},
-        {.id = "sleep",
-         .title = "Sleep mode",
-         .help = "Leave a timer blank to use the board default. Enter 0 to disable that timer.",
-         .fields = {
-             {.id = "enabled", .type = FieldType::Boolean, .label = "Sleep mode"},
-             {.id = "dim", .type = FieldType::Integer, .label = "Screen dim after", .unit = "min",
-              .min = 0, .max = 1440, .enabled_by = "enabled"},
-             {.id = "off", .type = FieldType::Integer, .label = "Power off after", .unit = "min",
-              .min = 0, .max = 1440, .enabled_by = "enabled"},
-         },
-         .translations = kSleepTranslations,
-         .load = LoadSleep,
-         .save = SaveSleep},
-        {.id = "tavily",
-         .title = "Tavily",
-         .fields = {{.id = "api_key",
-                     .label = "Tavily API Key",
-                     .help = "Enter a key to enable Tavily search. Clear the key to disable it.",
-                     .max_length = McpTools::kTavilyApiKeyMaxLength,
-                     .clearable = true}},
-         .translations = kTavilyTranslations,
-         .load =
-             [] {
-                 const bool configured = McpTools::HasTavilyApiKey();
-                 return Values{{"api_key", std::string(configured ? kApiKeyPlaceholder : "")}};
-             },
-         .save = SaveTavilyKey},
-        {.id = "firecrawl",
-         .title = "Firecrawl",
-         .fields = {{.id = "api_key",
-                     .label = "Firecrawl API Key",
-                     .help = "Enter a key to enable Firecrawl search. Clear the key to disable it.",
-                     .max_length = McpTools::kFirecrawlApiKeyMaxLength,
-                     .clearable = true}},
-         .translations = kFirecrawlTranslations,
-         .load =
-             [] {
-                 const bool configured = McpTools::HasFirecrawlApiKey();
-                 return Values{{"api_key", std::string(configured ? kApiKeyPlaceholder : "")}};
-             },
-         .save = SaveFirecrawlKey},
-        {.id = "display",
-         .title = "屏幕显示",
-         .help = "调整聊天区位置、大小、字号与显示元素；坐标范围 0–240，保存后重启生效。",
-         .fields = {
-             {.id = "ui_x", .type = FieldType::Integer, .widget = Widget::Number,
-              .label = "聊天区横向位置 X", .unit = "px", .min = 0, .max = 240},
-             {.id = "ui_y", .type = FieldType::Integer, .widget = Widget::Number,
-              .label = "聊天区纵向位置 Y", .unit = "px", .min = 0, .max = 240},
-             {.id = "ui_w", .type = FieldType::Integer, .widget = Widget::Number,
-              .label = "聊天区宽度", .unit = "px", .min = 20, .max = 240},
-             {.id = "ui_h", .type = FieldType::Integer, .widget = Widget::Number,
-              .label = "聊天区高度", .unit = "px", .min = 20, .max = 240},
-             {.id = "font_size", .type = FieldType::Integer, .widget = Widget::Select,
-              .label = "文字大小",
-              .options = {{"14", int32_t(14), "小"},
-                          {"16", int32_t(16), "标准"},
-                          {"20", int32_t(20), "大"}}},
-             {.id = "show_weather", .type = FieldType::Boolean, .widget = Widget::Switch,
-              .label = "显示天气"},
-             {.id = "show_emoji", .type = FieldType::Boolean, .widget = Widget::Switch,
-              .label = "显示表情"},
-         },
-         .translations = kDisplayTranslations,
-         .load = LoadDisplay,
-         .save = SaveDisplay},
-    };
+    std::vector<Group> groups;
+
+    groups.push_back(Group{
+        .id = "ota",
+        .title = "OTA",
+        .fields = {{.id = "ota_url", .label = "Custom OTA URL",
+                    .help = "Leave blank to use the default OTA server.",
+                    .max_length = Ota::kMaxUrlLength}},
+        .translations = kOtaTranslations,
+        .load = [] {
+            Settings settings("wifi", false);
+            auto url = settings.GetString("ota_url");
+            if (!Ota::IsValidUrl(url)) {
+                url.clear();
+            }
+            return Values{{"ota_url", std::move(url)}};
+        },
+        .save = SaveOta});
+
+    groups.push_back(Group{
+        .id = "sleep",
+        .title = "Sleep mode",
+        .help = "Leave a timer blank to use the board default. Enter 0 to disable that timer.",
+        .fields = {
+            {.id = "enabled", .type = FieldType::Boolean, .label = "Sleep mode"},
+            {.id = "dim", .type = FieldType::Integer, .label = "Screen dim after", .unit = "min",
+             .min = 0, .max = 1440, .enabled_by = "enabled"},
+            {.id = "off", .type = FieldType::Integer, .label = "Power off after", .unit = "min",
+             .min = 0, .max = 1440, .enabled_by = "enabled"},
+        },
+        .translations = kSleepTranslations,
+        .load = LoadSleep,
+        .save = SaveSleep});
+
+    groups.push_back(Group{
+        .id = "tavily",
+        .title = "Tavily",
+        .fields = {{.id = "api_key",
+                    .label = "Tavily API Key",
+                    .help = "Enter a key to enable Tavily search. Clear the key to disable it.",
+                    .max_length = McpTools::kTavilyApiKeyMaxLength,
+                    .clearable = true}},
+        .translations = kTavilyTranslations,
+        .load =
+            [] {
+                const bool configured = McpTools::HasTavilyApiKey();
+                return Values{{"api_key", std::string(configured ? kApiKeyPlaceholder : "")}};
+            },
+        .save = SaveTavilyKey});
+
+    groups.push_back(Group{
+        .id = "firecrawl",
+        .title = "Firecrawl",
+        .fields = {{.id = "api_key",
+                    .label = "Firecrawl API Key",
+                    .help = "Enter a key to enable Firecrawl search. Clear the key to disable it.",
+                    .max_length = McpTools::kFirecrawlApiKeyMaxLength,
+                    .clearable = true}},
+        .translations = kFirecrawlTranslations,
+        .load =
+            [] {
+                const bool configured = McpTools::HasFirecrawlApiKey();
+                return Values{{"api_key", std::string(configured ? kApiKeyPlaceholder : "")}};
+            },
+        .save = SaveFirecrawlKey});
+
+    groups.push_back(Group{
+        .id = "display",
+        .title = "屏幕显示",
+        .help = "调整聊天区位置、大小、字号与显示元素；坐标范围 0–240，保存后重启生效。",
+        .fields = {
+            {.id = "ui_x", .type = FieldType::Integer, .widget = Widget::Number,
+             .label = "聊天区横向位置 X", .unit = "px", .min = 0, .max = 240},
+            {.id = "ui_y", .type = FieldType::Integer, .widget = Widget::Number,
+             .label = "聊天区纵向位置 Y", .unit = "px", .min = 0, .max = 240},
+            {.id = "ui_w", .type = FieldType::Integer, .widget = Widget::Number,
+             .label = "聊天区宽度", .unit = "px", .min = 20, .max = 240},
+            {.id = "ui_h", .type = FieldType::Integer, .widget = Widget::Number,
+             .label = "聊天区高度", .unit = "px", .min = 20, .max = 240},
+            {.id = "font_size", .type = FieldType::Integer, .widget = Widget::Select,
+             .label = "文字大小",
+             .options = {{"14", int32_t(14), "小"},
+                         {"16", int32_t(16), "标准"},
+                         {"20", int32_t(20), "大"}}},
+            {.id = "show_weather", .type = FieldType::Boolean, .widget = Widget::Switch,
+             .label = "显示天气"},
+            {.id = "show_emoji", .type = FieldType::Boolean, .widget = Widget::Switch,
+             .label = "显示表情"},
+        },
+        .translations = kDisplayTranslations,
+        .load = LoadDisplay,
+        .save = SaveDisplay});
+
+    return groups;
 }
