@@ -141,6 +141,10 @@ private:
             }
             app.ToggleChatState();
         });
+        // 长按 BOOT 约 2 秒进入配网模式：开出 Xiaozhi-xxxx 热点，手机连后浏览器开 192.168.4.1
+        boot_button_.OnLongPress([this]() {
+            EnterWifiConfigMode();
+        });
     }
 
     static int ClampInt(int v, int lo, int hi) {
@@ -340,4 +344,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.3.3 2026-12-09
+// es8311-lcd-s3.cc v2.3.5 2026-12-09
