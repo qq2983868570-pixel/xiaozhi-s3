@@ -14,6 +14,7 @@
 #include <src/misc/cache/lv_cache.h>
 #include <algorithm>
 #include <cstring>
+#include <string>
 #include <vector>
 
 #include "board.h"
@@ -622,6 +623,28 @@ void LcdDisplay::SetChatMessage(const char* role, const char* content) {
         return;
     }
 
+    // 清洗文本：去掉首尾空白，把内部换行/制表/连续空格折叠成单空格，避免气泡出现整行空行
+    std::string cleaned(content == nullptr ? "" : content);
+    {
+        size_t b = cleaned.find_first_not_of(" \t\r\n");
+        size_t e = cleaned.find_last_not_of(" \t\r\n");
+        cleaned = (b == std::string::npos) ? "" : cleaned.substr(b, e - b + 1);
+        std::string folded;
+        bool last_space = false;
+        for (char c : cleaned) {
+            if (c == '\r' || c == '\n' || c == '\t' || c == ' ') {
+                if (!last_space) {
+                    folded.push_back(' ');
+                    last_space = true;
+                }
+            } else {
+                folded.push_back(c);
+                last_space = false;
+            }
+        }
+        cleaned = folded;
+    }
+
     // Check if message count exceeds limit
     uint32_t child_count = lv_obj_get_child_cnt(content_);
     if (child_count >= MAX_MESSAGES) {
@@ -670,7 +693,7 @@ void LcdDisplay::SetChatMessage(const char* role, const char* content) {
     }
 
     // Avoid empty message boxes
-    if (strlen(content) == 0) {
+    if (cleaned.empty()) {
         return;
     }
 
@@ -685,7 +708,7 @@ void LcdDisplay::SetChatMessage(const char* role, const char* content) {
 
     // Create the message text
     lv_obj_t* msg_text = lv_label_create(msg_bubble);
-    lv_label_set_text(msg_text, content);
+    lv_label_set_text(msg_text, cleaned.c_str());
 
     // Calculate bubble width constraints
     // 小屏尽量用满内容宽度、减少换行；大屏沿用 85% 屏宽
