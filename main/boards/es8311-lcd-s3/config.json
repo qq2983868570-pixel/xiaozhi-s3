@@ -1,0 +1,14 @@
+{
+    "type": "es8311-lcd-s3",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "es8311-lcd-s3",
+            "sdkconfig_append": [
+                "CONFIG_USE_WECHAT_MESSAGE_STYLE=y",
+                "CONFIG_KNOB_PERIOD_TIME_MS=2",
+                "CONFIG_KNOB_DEBOUNCE_TICKS=1"
+            ]
+        }
+    ]
+}
