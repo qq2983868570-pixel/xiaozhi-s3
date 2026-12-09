@@ -439,10 +439,10 @@ void LcdDisplay::SetupUI() {
     int32_t font_size = disp_settings.GetInt("font_size", 16);
     show_weather_ = disp_settings.GetBool("show_weather", true);
     show_emoji_ = disp_settings.GetBool("show_emoji", true);
-    ui_x = std::clamp(ui_x, 0, LV_HOR_RES - 1);
-    ui_y = std::clamp(ui_y, 0, LV_VER_RES - 1);
-    ui_w = std::clamp(ui_w, 20, std::max(20, LV_HOR_RES - ui_x));
-    ui_h = std::clamp(ui_h, 20, std::max(20, LV_VER_RES - ui_y));
+    ui_x = std::clamp<int32_t>(ui_x, 0, LV_HOR_RES - 1);
+    ui_y = std::clamp<int32_t>(ui_y, 0, LV_VER_RES - 1);
+    ui_w = std::clamp<int32_t>(ui_w, 20, std::max<int32_t>(20, LV_HOR_RES - ui_x));
+    ui_h = std::clamp<int32_t>(ui_h, 20, std::max<int32_t>(20, LV_VER_RES - ui_y));
     const lv_font_t* ui_text_font = text_font;
     if (font_size == 14) {
         ui_text_font = &font_noto_sans_basic_14_1;
