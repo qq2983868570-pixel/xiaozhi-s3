@@ -10,7 +10,6 @@
 #include "lvgl_theme.h"
 #include "weather_client.h"
 #include <ssid_manager.h>
-#include "esp_sntp.h"
 
 #include <memory>
 #include <cstdio>
@@ -254,13 +253,10 @@ private:
     }
 
     void InitializeTimeSync() {
-        // 北京时间 UTC+8，无夏令时；联网后由 SNTP 自动对时
+        // 北京时间 UTC+8，无夏令时；墙钟由后端 OTA 下发对时，本地仅设定时区
         setenv("TZ", "CST-8", 1);
         tzset();
-        esp_sntp_setoperatingmode(ESP_SNTP_OPMODE_POLL);
-        esp_sntp_setservername(0, "ntp.aliyun.com");
-        esp_sntp_init();
-        ESP_LOGI(TAG, "SNTP started, timezone CST-8");
+        ESP_LOGI(TAG, "Timezone set CST-8");
     }
 
     void InitializeDefaultWifi() {
@@ -309,7 +305,8 @@ public:
             GetBacklight()->RestoreBrightness();
         }
         RestoreVolume();
-        WeatherClient::Instance().Start();
+        // 测试版暂缓天气后台任务，先验证显示/背光能否恢复
+        // WeatherClient::Instance().Start();
     }
 
     virtual Led* GetLed() override {
@@ -343,4 +340,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.3 2026-12-09
+// es8311-lcd-s3.cc v2.3.1-test 2026-12-09
