@@ -305,8 +305,7 @@ public:
             GetBacklight()->RestoreBrightness();
         }
         RestoreVolume();
-        // 测试版暂缓天气后台任务，先验证显示/背光能否恢复
-        // WeatherClient::Instance().Start();
+        WeatherClient::Instance().Start();
     }
 
     virtual Led* GetLed() override {
@@ -340,4 +339,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.3.1-test 2026-12-09
+// es8311-lcd-s3.cc v2.3.2 2026-12-09
