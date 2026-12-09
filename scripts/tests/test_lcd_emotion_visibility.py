@@ -114,6 +114,7 @@ public:
     lv_obj_t* emoji_label_ = &label;
     lv_obj_t* emoji_image_ = &image;
     lv_obj_t* chat_message_label_ = nullptr;
+    bool show_emoji_ = true;
     std::unique_ptr<LvglGif> gif_controller_;
     LcdDisplay() { image.hidden = true; }
     bool SetEmotion(const char*);

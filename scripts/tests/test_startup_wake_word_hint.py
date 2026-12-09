@@ -279,6 +279,7 @@ class StartupWakeWordHintTests(unittest.TestCase):
                 lv_obj_t* emoji_label_ = nullptr;
                 lv_obj_t* emoji_image_ = nullptr;
                 bool emotion_uses_image_ = false;
+                bool show_emoji_ = true;
                 std::unique_ptr<LvglGif> gif_controller_;
                 void ShowEmotion();
                 void RemoveChatMessage(const char* role, const char* content);
