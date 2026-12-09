@@ -436,7 +436,8 @@ void LcdDisplay::SetupUI() {
     int32_t ui_y = disp_settings.GetInt("ui_y", 24);
     int32_t ui_w = disp_settings.GetInt("ui_w", 240);
     int32_t ui_h = disp_settings.GetInt("ui_h", 216);
-    int32_t font_size = disp_settings.GetInt("font_size", 16);
+    // 240 级小屏默认 14 号字，一行多放字、纵向更紧凑；大屏仍默认 16
+    int32_t font_size = disp_settings.GetInt("font_size", LV_HOR_RES < 320 ? 14 : 16);
     show_weather_ = disp_settings.GetBool("show_weather", true);
     show_emoji_ = disp_settings.GetBool("show_emoji", true);
     ui_x = std::clamp<int32_t>(ui_x, 0, LV_HOR_RES - 1);
@@ -568,7 +569,7 @@ void LcdDisplay::SetupUI() {
     // Create a flex container for chat messages
     lv_obj_set_flex_flow(content_, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(content_, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_row(content_, lvgl_theme->spacing(4), 0);  // Space between messages
+    lv_obj_set_style_pad_row(content_, LV_HOR_RES < 320 ? lvgl_theme->spacing(2) : lvgl_theme->spacing(4), 0);  // Space between messages
 
     // We'll create chat messages dynamically in SetChatMessage
     chat_message_label_ = nullptr;
@@ -687,7 +688,8 @@ void LcdDisplay::SetChatMessage(const char* role, const char* content) {
     lv_label_set_text(msg_text, content);
 
     // Calculate bubble width constraints
-    lv_coord_t max_width = LV_HOR_RES * 85 / 100 - 16;  // 85% of screen width
+    // 小屏尽量用满内容宽度、减少换行；大屏沿用 85% 屏宽
+    lv_coord_t max_width = (LV_HOR_RES < 320) ? (LV_HOR_RES - 32) : (LV_HOR_RES * 85 / 100 - 16);
     lv_coord_t min_width = 20;
 
     // Let LVGL calculate the natural text width first
