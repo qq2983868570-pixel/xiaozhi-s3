@@ -103,3 +103,28 @@ jobs:
           name: xiaozhi_${{ matrix.ci_name || matrix.full_name }}_${{ github.sha }}
           path: build/merged-binary.bin
           if-no-files-found: error
+
+  build-custom-s3:
+    name: Build es8311-lcd-s3 (custom)
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build custom S3 board
+        shell: bash
+        env:
+          BOARD: es8311-lcd-s3
+          VARIANT: es8311-lcd-s3
+        run: |
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py "$BOARD" --name "$VARIANT"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: xiaozhi_es8311-lcd-s3_${{ github.sha }}
+          path: build/merged-binary.bin
+          if-no-files-found: error
