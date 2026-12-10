@@ -328,7 +328,7 @@ public:
 
         // 启动即显示固件版本，便于确认刷机是否成功
         if (GetDisplay() != nullptr) {
-            GetDisplay()->ShowNotification("v2.3.9 诊断版", 2500);
+            GetDisplay()->ShowNotification("v2.4.0 绕AFE对照版", 2500);
         }
 
         // 诊断电平定时器：100ms 刷新一次麦电平指示
@@ -374,4 +374,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.3.9 2026-12-10
+// es8311-lcd-s3.cc v2.4.0 2026-12-10

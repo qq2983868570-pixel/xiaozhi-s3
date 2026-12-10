@@ -21,6 +21,10 @@ static constexpr bool kUseAfeForVoiceProcessing = true;
 static constexpr bool kUseAfeForVoiceProcessing = false;
 #endif
 
+// v2.4.0 对照：对话语音绕过 AFE 前端，原始 16k 直传上行（唤醒词检测仍走 AFE）。
+// 用于二分：若绕过之后识别恢复完整，说明问题在 AFE 处理；若依旧残缺，则指向云端/协议。
+static constexpr bool kBypassAfeForVoice = true;
+
 AfeAudioEngine::AfeAudioEngine() { event_group_ = xEventGroupCreate(); }
 
 AfeAudioEngine::~AfeAudioEngine() {
@@ -257,8 +261,12 @@ bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms,
 
 void AfeAudioEngine::Feed(std::vector<int16_t>&& data) {
     EventBits_t bits = xEventGroupGetBits(event_group_);
-    if ((bits & kVoiceProcessingEnabled) && !kUseAfeForVoiceProcessing) {
-        OutputRawAudio(data);
+    if (bits & kVoiceProcessingEnabled) {
+        // v2.4.0 对照：对话语音绕过 AFE，原始音频直传上行（与本地回放同源）
+        if (kBypassAfeForVoice || !kUseAfeForVoiceProcessing) {
+            OutputRawAudio(data);
+            return;
+        }
     }
     if (afe_data_ == nullptr || (bits & kAfeActive) == 0) {
         return;
@@ -349,9 +357,10 @@ void AfeAudioEngine::OnVadStateChange(std::function<void(bool speaking)> callbac
 
 void AfeAudioEngine::UpdateActiveState() {
     EventBits_t bits = xEventGroupGetBits(event_group_);
+    const bool voice_afe = kUseAfeForVoiceProcessing && !kBypassAfeForVoice;
     const bool afe_active =
         afe_data_ != nullptr && ((bits & kWakeWordEnabled) ||
-                                 (kUseAfeForVoiceProcessing && (bits & kVoiceProcessingEnabled)));
+                                 (voice_afe && (bits & kVoiceProcessingEnabled)));
     if (afe_active) {
         xEventGroupSetBits(event_group_, kAfeActive);
     } else {
@@ -638,3 +647,5 @@ bool AfeAudioEngine::GetWakeWordOpus(std::vector<uint8_t>& opus) {
     wake_word_opus_.pop_front();
     return !opus.empty();
 }
+
+// afe_audio_engine.cc v2.4.0 2026-12-10
