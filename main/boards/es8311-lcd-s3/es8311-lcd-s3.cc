@@ -337,7 +337,7 @@ public:
 
         // 启动即显示固件版本，便于确认刷机是否成功
         if (GetDisplay() != nullptr) {
-            GetDisplay()->ShowNotification("v2.6.0 增益37.5·峰值保持", 2500);
+            GetDisplay()->ShowNotification("v2.7.0 已开AGC自动增益", 2500);
         }
 
         // 诊断电平定时器：300ms 刷新一次麦电平指示
@@ -383,4 +383,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.6.0 2026-12-11
+// es8311-lcd-s3.cc v2.7.0 2026-12-11

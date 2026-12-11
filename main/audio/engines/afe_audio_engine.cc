@@ -181,7 +181,11 @@ bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms,
             }
         }
     }
-    afe_config->agc_init = false;
+    // 贴麦近讲满幅、正常距离信号偏弱：开 AGC 做远端抬升 / 近端压限，把上行电平拉到目标区间
+    afe_config->agc_init = true;
+    afe_config->agc_mode = AFE_AGC_MODE_WEBRTC;
+    afe_config->agc_target_level_dbfs = 3;       // 目标 -3 dBFS
+    afe_config->agc_compression_gain_db = 9;     // 压缩增益 9 dB
     afe_config->memory_alloc_mode = AFE_MEMORY_ALLOC_MORE_PSRAM;
 
     ESP_LOGI(TAG, "Before AFE create: free=%u min=%u largest=%u",
@@ -639,4 +643,4 @@ bool AfeAudioEngine::GetWakeWordOpus(std::vector<uint8_t>& opus) {
     return !opus.empty();
 }
 
-// afe_audio_engine.cc v2.6.0 2026-12-11
+// afe_audio_engine.cc v2.7.0 2026-12-11

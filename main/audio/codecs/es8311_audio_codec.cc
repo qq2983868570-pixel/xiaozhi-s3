@@ -216,4 +216,4 @@ int Es8311AudioCodec::Write(const int16_t* data, int samples) {
     return samples;
 }
 
-// es8311_audio_codec.cc v2.6.0 2026-12-11
+// es8311_audio_codec.cc v2.7.0 2026-12-11
