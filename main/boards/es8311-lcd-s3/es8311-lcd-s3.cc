@@ -297,18 +297,26 @@ private:
         }
     }
 
-    // 诊断用：聆听/自测状态下，板载 LED 红色亮度随麦克风录音电平变化
+    // 诊断用：聆听/自测状态下，板载 LED 红色亮度随麦克风录音电平变化；
+    // 同时把录音峰值(peak)与已编码帧数上屏，用于判断上行电平是否足够
     void OnLevelTimer() {
         auto& app = Application::GetInstance();
         auto state = app.GetDeviceState();
         if (state != kDeviceStateListening && state != kDeviceStateAudioTesting) {
             return;
         }
-        uint32_t peak = app.GetAudioService().GetInputPeak();
+        auto& svc = app.GetAudioService();
+        uint32_t peak = svc.GetInputPeak();
+        uint32_t enc = svc.GetEncodeCount();
         uint32_t level = peak * 255 / 32768;
         if (level > 255) level = 255;
         auto led = static_cast<SingleLed*>(GetLed());
         led->ShowLevel(255, 0, 0, (uint8_t)level);
+        char buf[40];
+        snprintf(buf, sizeof(buf), "电平%u 帧%u", peak, enc);
+        if (GetDisplay() != nullptr) {
+            GetDisplay()->SetStatus(buf);
+        }
     }
 
 public:
@@ -328,16 +336,16 @@ public:
 
         // 启动即显示固件版本，便于确认刷机是否成功
         if (GetDisplay() != nullptr) {
-            GetDisplay()->ShowNotification("v2.4.0 绕AFE对照版", 2500);
+            GetDisplay()->ShowNotification("v2.5.0 电平诊断版", 2500);
         }
 
-        // 诊断电平定时器：100ms 刷新一次麦电平指示
+        // 诊断电平定时器：300ms 刷新一次麦电平指示
         esp_timer_create_args_t level_timer_args = {};
         level_timer_args.callback = [](void* arg) { static_cast<Es8311LcdS3Board*>(arg)->OnLevelTimer(); };
         level_timer_args.arg = this;
         level_timer_args.name = "level_timer";
         esp_timer_create(&level_timer_args, &level_timer_);
-        esp_timer_start_periodic(level_timer_, 100 * 1000);
+        esp_timer_start_periodic(level_timer_, 300 * 1000);
 
         // 常驻天气任务会导致启动循环重启；天气改为按需查询（问到才联网），主页顶栏不显示天气
         // WeatherClient::Instance().Start();
@@ -374,4 +382,4 @@ public:
 
 DECLARE_BOARD(Es8311LcdS3Board);
 
-// es8311-lcd-s3.cc v2.4.0 2026-12-10
+// es8311-lcd-s3.cc v2.5.0 2026-12-11

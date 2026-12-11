@@ -126,6 +126,8 @@ public:
     std::vector<std::string> GetWakeWords() const;
     bool IsVoiceDetected() const { return voice_detected_; }
     uint32_t GetInputPeak() const { return debug_statistics_.peak_input; }
+    uint32_t GetEncodeCount() const { return debug_statistics_.encode_count; }
+    uint32_t GetEncodeDropCount() const { return debug_statistics_.encode_drop_count; }
     bool IsIdle();
     bool IsPlaybackIdle();
     bool IsWakeWordRunning() const {
