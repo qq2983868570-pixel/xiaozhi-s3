@@ -16,7 +16,7 @@ Es8311AudioCodec::Es8311AudioCodec(void* i2c_master_handle, i2c_port_t i2c_port,
     output_sample_rate_ = output_sample_rate;
     pa_pin_ = pa_pin;
     pa_inverted_ = pa_inverted;
-    input_gain_ = 30;
+    input_gain_ = 37.5f; // 对齐官方 s3-box-lite：收音偏小，30dB 偏低，提到 37.5dB
 
     assert(input_sample_rate_ == output_sample_rate_);
     CreateDuplexChannels(mclk, bclk, ws, dout, din);
@@ -216,4 +216,4 @@ int Es8311AudioCodec::Write(const int16_t* data, int samples) {
     return samples;
 }
 
-// es8311_audio_codec.cc v2.5.0 2026-12-11
+// es8311_audio_codec.cc v2.6.0 2026-12-11

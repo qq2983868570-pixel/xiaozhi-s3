@@ -639,4 +639,4 @@ bool AfeAudioEngine::GetWakeWordOpus(std::vector<uint8_t>& opus) {
     return !opus.empty();
 }
 
-// afe_audio_engine.cc v2.5.0 2026-12-11
+// afe_audio_engine.cc v2.6.0 2026-12-11

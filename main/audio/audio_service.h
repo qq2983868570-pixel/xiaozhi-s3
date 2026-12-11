@@ -128,6 +128,8 @@ public:
     uint32_t GetInputPeak() const { return debug_statistics_.peak_input; }
     uint32_t GetEncodeCount() const { return debug_statistics_.encode_count; }
     uint32_t GetEncodeDropCount() const { return debug_statistics_.encode_drop_count; }
+    // 峰值保持：读取后由板级复位，统计两个采样窗口之间的最大样本
+    void ResetPeak() { debug_statistics_.peak_input = 0; }
     bool IsIdle();
     bool IsPlaybackIdle();
     bool IsWakeWordRunning() const {
