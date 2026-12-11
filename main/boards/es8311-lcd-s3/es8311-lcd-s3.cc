@@ -313,7 +313,7 @@ private:
         auto led = static_cast<SingleLed*>(GetLed());
         led->ShowLevel(255, 0, 0, (uint8_t)level);
         char buf[40];
-        snprintf(buf, sizeof(buf), "电平%u 帧%u", peak, enc);
+        snprintf(buf, sizeof(buf), "电平%u 帧%u", (unsigned)peak, (unsigned)enc);
         if (GetDisplay() != nullptr) {
             GetDisplay()->SetStatus(buf);
         }
